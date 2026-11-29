@@ -1376,25 +1376,151 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* --- Snippet 3: Barra de cupos --- */
+/* --- Snippet 3: Barra de cupos (generado con Gemini) --- */
+/* Contenedor principal mobile-first con borde y fondo suave basados en el color primario */
 .lp-fitzone-cupos {
-  max-width: 40rem;
-  margin: 0 auto calc(var(--spacing-base) * 2);
+  box-sizing: border-box;
+  width: 100%;
   padding: var(--spacing-base);
-  border: 1px solid var(--color-border-active);
-  border-radius: var(--radius-lg);
-  background: var(--color-primary-light);
-  text-align: center;
+  margin-bottom: var(--spacing-base);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--color-primary) 10%, var(--color-bg));
+  color: var(--color-text);
+  font-family: var(--font-text);
+  transition: border-color var(--transition-base), background-color var(--transition-base);
 }
-.lp-fitzone-cupos-text { margin: 0 0 0.75rem; font-family: var(--font-text); color: var(--color-text); }
-.lp-fitzone-cupos-number { font-family: var(--font-title); font-size: 1.5rem; color: var(--color-primary); }
-.lp-fitzone-cupos-track { height: 0.75rem; border-radius: var(--radius-full); background: var(--color-secondary); overflow: hidden; }
-.lp-fitzone-cupos-bar {
+
+/* Encabezado flexible para etiqueta de urgencia y conteo de reservados */
+.lp-fitzone-cupos-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing-base) * 0.5);
+  margin-bottom: calc(var(--spacing-base) * 0.625);
+}
+
+/* Etiqueta superior con indicador visual de disponibilidad */
+.lp-fitzone-cupos-label {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing-base) * 0.5);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+/* Punto indicador de estado activo */
+.lp-fitzone-cupos-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+/* Relación numérica secundaria (reservados sobre el total) */
+.lp-fitzone-cupos-ratio {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+}
+
+/* Línea principal de disponibilidad con número destacado */
+.lp-fitzone-cupos-summary {
+  margin: 0 0 calc(var(--spacing-base) * 0.75);
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+/* Número restante destacado con tipografía de título y color primario */
+.lp-fitzone-cupos-count {
+  font-family: var(--font-title);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pista de la barra de progreso y foco visible accesible para teclado */
+.lp-fitzone-cupos-track {
+  position: relative;
+  width: 100%;
+  height: 0.625rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--color-secondary);
+  transition: box-shadow var(--transition-base);
+}
+
+.lp-fitzone-cupos-track:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Relleno degradado animado de la barra de progreso */
+.lp-fitzone-cupos-fill {
   width: 0;
   height: 100%;
-  border-radius: var(--radius-full);
-  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
-  transition: width var(--transition-slow);
+  border-radius: var(--radius-md);
+  background-image: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  transition: width var(--transition-base);
+}
+
+/* Nota inferior de apoyo a la conversión */
+.lp-fitzone-cupos-note {
+  margin: calc(var(--spacing-base) * 0.625) 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+}
+
+/* Texto oculto visualmente pero accesible para lectores de pantalla */
+.lp-fitzone-cupos-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Ajustes progresivos para pantallas medianas y escritorio */
+@media (min-width: 480px) {
+  .lp-fitzone-cupos {
+    padding: calc(var(--spacing-base) * 1.25);
+  }
+
+  .lp-fitzone-cupos-summary {
+    font-size: 1.0625rem;
+  }
+
+  .lp-fitzone-cupos-count {
+    font-size: 1.75rem;
+  }
+}
+
+/* Respeto estricto a usuarios con preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .lp-fitzone-cupos,
+  .lp-fitzone-cupos-track,
+  .lp-fitzone-cupos-fill {
+    transition: none;
+  }
+}
+
+/* Ajuste de integración (propio): alinea la barra de cupos con el ancho del formulario */
+.registro .lp-fitzone-cupos {
+  max-width: 38rem;
+  margin-inline: auto;
 }
 
 /* --- Snippet 4: Volver arriba con anillo de progreso --- */

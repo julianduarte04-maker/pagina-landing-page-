@@ -269,30 +269,167 @@
   });
 })();
 
-/* SNIPPET 3 - Barra de cupos: anima el relleno y el contador al entrar en pantalla */
-(() => {
+/* SNIPPET 3 - Barra de cupos accesible
+   Generado con Google AI Studio (Gemini). Anima barra y contador al entrar en pantalla. */
+(function () {
   'use strict';
-  const box = document.querySelector('[data-lp-cupos]');
-  if (!box) return;
-  const total = Number(box.dataset.total) || 0;
-  const taken = Number(box.dataset.taken) || 0;
-  if (total <= 0) return;
-  const bar = box.querySelector('.lp-fitzone-cupos-bar');
-  const number = box.querySelector('.lp-fitzone-cupos-number');
-  const track = box.querySelector('.lp-fitzone-cupos-track');
-  const left = Math.max(0, total - taken);
 
-  // Pinta el estado final (también sirve de plan B sin IntersectionObserver)
-  const render = () => {
-    bar.style.width = `${Math.min(100, (taken / total) * 100)}%`;
-    number.textContent = String(left);
-    track.setAttribute('aria-valuenow', String(taken));
-  };
-  if (!('IntersectionObserver' in window)) { render(); return; }
-  const io = new IntersectionObserver((entries, obs) => {
-    if (entries.some((e) => e.isIntersecting)) { render(); obs.disconnect(); }
-  }, { threshold: 0.4 });
-  io.observe(box);
+  // Inicializa todos los bloques de cupos presentes en el documento
+  function initCuposWidgets() {
+    const widgets = document.querySelectorAll('[data-lp-cupos]');
+    if (!widgets.length) {
+      return;
+    }
+
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    widgets.forEach(function (widget) {
+      setupWidget(widget, prefersReducedMotion);
+    });
+  }
+
+  // Configura los datos, atributos ARIA y disparo de animación de un bloque individual
+  function setupWidget(widget, prefersReducedMotion) {
+    const rawTotal = parseInt(widget.getAttribute('data-total') || '0', 10);
+    const rawTaken = parseInt(widget.getAttribute('data-taken') || '0', 10);
+
+    const total = Number.isFinite(rawTotal) && rawTotal > 0 ? rawTotal : 0;
+    const taken = Number.isFinite(rawTaken)
+      ? Math.min(Math.max(rawTaken, 0), total)
+      : 0;
+    const remaining = Math.max(0, total - taken);
+    const percent = total > 0 ? Math.round((taken / total) * 100) : 0;
+
+    const countEl = widget.querySelector('[data-lp-cupos-count]');
+    const srEl = widget.querySelector('[data-lp-cupos-sr]');
+    const ratioEl = widget.querySelector('[data-lp-cupos-ratio]');
+    const barEl = widget.querySelector('[data-lp-cupos-bar]');
+    const fillEl = widget.querySelector('[data-lp-cupos-fill]');
+
+    if (!fillEl || !barEl) {
+      return;
+    }
+
+    // Actualiza textos estáticos y atributos ARIA de forma segura sin innerHTML
+    if (ratioEl) {
+      ratioEl.textContent = taken + ' de ' + total + ' reservados';
+    }
+    if (srEl) {
+      srEl.textContent = String(remaining);
+    }
+
+    barEl.setAttribute('aria-valuemin', '0');
+    barEl.setAttribute('aria-valuemax', String(total));
+    barEl.setAttribute('aria-valuenow', String(taken));
+    barEl.setAttribute(
+      'aria-valuetext',
+      taken + ' de ' + total + ' pases reservados; quedan ' + remaining + ' disponibles'
+    );
+
+    // Si el usuario prefiere movimiento reducido, aplica el estado final de inmediato
+    if (prefersReducedMotion) {
+      if (countEl) {
+        countEl.textContent = String(remaining);
+      }
+      fillEl.style.width = percent + '%';
+      return;
+    }
+
+    // Prepara estado visual inicial antes de entrar en pantalla
+    if (countEl) {
+      countEl.textContent = '0';
+    }
+    fillEl.style.width = '0%';
+
+    let hasAnimated = false;
+
+    function triggerReveal() {
+      if (hasAnimated) {
+        return;
+      }
+      hasAnimated = true;
+
+      // Fuerza un frame limpio para activar la transición CSS de la barra
+      window.requestAnimationFrame(function () {
+        fillEl.style.width = percent + '%';
+      });
+
+      if (countEl) {
+        animateCounter(countEl, remaining, 550);
+      }
+    }
+
+    // Observa la entrada en viewport con IntersectionObserver
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        function (entries, obs) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              triggerReveal();
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.2 }
+      );
+
+      observer.observe(widget);
+      return;
+    }
+
+    // Plan B para navegadores sin IntersectionObserver: detección por scroll y viewport
+    function checkVisibilityFallback() {
+      const rect = widget.getBoundingClientRect();
+      const viewportHeight =
+        window.innerHeight || document.documentElement.clientHeight;
+
+      if (rect.top <= viewportHeight * 0.9 && rect.bottom >= 0) {
+        triggerReveal();
+        window.removeEventListener('scroll', checkVisibilityFallback);
+        window.removeEventListener('resize', checkVisibilityFallback);
+      }
+    }
+
+    window.addEventListener('scroll', checkVisibilityFallback, { passive: true });
+    window.addEventListener('resize', checkVisibilityFallback, { passive: true });
+    checkVisibilityFallback();
+  }
+
+  // Anima el contador numérico con desaceleración suave mediante requestAnimationFrame
+  function animateCounter(element, target, duration) {
+    if (target <= 0) {
+      element.textContent = '0';
+      return;
+    }
+
+    const startTime = performance.now();
+
+    function step(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const easedProgress = 1 - Math.pow(1 - progress, 3);
+      const currentValue = Math.round(easedProgress * target);
+
+      element.textContent = String(currentValue);
+
+      if (progress < 1) {
+        window.requestAnimationFrame(step);
+      } else {
+        element.textContent = String(target);
+      }
+    }
+
+    window.requestAnimationFrame(step);
+  }
+
+  // Ejecuta la inicialización cuando el DOM está listo
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCuposWidgets);
+  } else {
+    initCuposWidgets();
+  }
 })();
 
 /* SNIPPET 4 - Botón "volver arriba" con anillo que indica el avance de lectura */

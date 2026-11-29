@@ -498,12 +498,53 @@
     <!-- ========================================================================== -->
     <section id="registro" class="registro animate-on-scroll" aria-labelledby="registro-title">
       <div class="container">
-        <!-- SNIPPET 3: BARRA DE CUPOS -->
-        <aside class="lp-fitzone-cupos" data-lp-cupos data-total="30" data-taken="12" aria-label="Disponibilidad de pases de cortesía">
-          <p class="lp-fitzone-cupos-text"><strong class="lp-fitzone-cupos-number">18</strong> de 30 pases disponibles este mes</p>
-          <div class="lp-fitzone-cupos-track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="12" aria-label="Pases ya reservados">
-            <div class="lp-fitzone-cupos-bar"></div>
+        <!-- SNIPPET 3: BARRA DE CUPOS (generado con Google AI Studio / Gemini) -->
+        <!-- Bloque de disponibilidad de pases de cortesía (colocar encima del formulario de registro) -->
+        <aside
+          class="lp-fitzone-cupos"
+          data-lp-cupos
+          data-total="30"
+          data-taken="12"
+          aria-labelledby="lp-fitzone-cupos-titulo"
+        >
+          <!-- Encabezado con indicador de estado y proporción de cupos tomados -->
+          <div class="lp-fitzone-cupos-header">
+            <span class="lp-fitzone-cupos-label" id="lp-fitzone-cupos-titulo">
+              <span class="lp-fitzone-cupos-dot" aria-hidden="true"></span>
+              Pase de cortesía · Cupos del mes
+            </span>
+            <span class="lp-fitzone-cupos-ratio" data-lp-cupos-ratio>
+              12 de 30 reservados
+            </span>
           </div>
+
+          <!-- Mensaje principal de conversión con contador visual y respaldo accesible -->
+          <p class="lp-fitzone-cupos-summary">
+            Quedan
+            <strong class="lp-fitzone-cupos-count" data-lp-cupos-count aria-hidden="true">18</strong>
+            <span class="lp-fitzone-cupos-sr" data-lp-cupos-sr>18</span>
+            pases gratuitos disponibles
+          </p>
+
+          <!-- Barra de progreso accesible de ocupación mensual -->
+          <div
+            class="lp-fitzone-cupos-track"
+            role="progressbar"
+            tabindex="0"
+            aria-labelledby="lp-fitzone-cupos-titulo"
+            aria-valuemin="0"
+            aria-valuemax="30"
+            aria-valuenow="12"
+            aria-valuetext="12 de 30 pases reservados; quedan 18 disponibles"
+            data-lp-cupos-bar
+          >
+            <div class="lp-fitzone-cupos-fill" data-lp-cupos-fill></div>
+          </div>
+
+          <!-- Microcopy de conversión orientado a profesionales con poco tiempo -->
+          <p class="lp-fitzone-cupos-note">
+            Sin costo de inscripción. Reserva en 30 segundos y asegura tu horario.
+          </p>
         </aside>
         <div class="form-wrapper">
           <span class="section-tag">Pase de Cortesía</span>
