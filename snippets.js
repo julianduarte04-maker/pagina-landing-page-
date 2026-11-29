@@ -247,26 +247,96 @@
   inicializarCarruselTestimonios();
 })();
 
-/* SNIPPET 2 - FAQ accordion accesible (aria-expanded, un panel abierto a la vez) */
-(() => {
+/* SNIPPET 2 - FAQ accordion accesible
+   Generado con Google AI Studio (Gemini): ARIA, un panel abierto a la vez y navegación con flechas. */
+(function () {
   'use strict';
-  const list = document.querySelector('[data-lp-faq]');
-  if (!list) return;
-  const triggers = Array.from(list.querySelectorAll('.lp-fitzone-faq-trigger'));
 
-  // Abre o cierra un panel y sincroniza ARIA
-  const setState = (btn, open) => {
-    btn.setAttribute('aria-expanded', String(open));
-    const panel = document.getElementById(btn.getAttribute('aria-controls'));
-    if (panel) panel.hidden = !open;
-  };
-  triggers.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const wasOpen = btn.getAttribute('aria-expanded') === 'true';
-      triggers.forEach((t) => setState(t, false));
-      setState(btn, !wasOpen);
+  // Sincroniza el estado ARIA del botón y la visibilidad del panel controlado
+  function setPanelState(container, trigger, isOpen) {
+    var panelId = trigger.getAttribute('aria-controls');
+    if (!panelId) {
+      return;
+    }
+
+    var panel = container.querySelector('#' + panelId);
+    if (!panel) {
+      return;
+    }
+
+    trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    panel.hidden = !isOpen;
+  }
+
+  // Cierra todos los paneles del acordeón excepto el botón opcional indicado
+  function closeOtherPanels(container, triggers, activeTrigger) {
+    triggers.forEach(function (trigger) {
+      if (trigger !== activeTrigger) {
+        setPanelState(container, trigger, false);
+      }
     });
-  });
+  }
+
+  // Gestiona la navegación por teclado entre encabezados del acordeón
+  function handleKeyNavigation(event, triggers, currentIndex) {
+    var targetIndex = null;
+
+    if (event.key === 'ArrowDown') {
+      targetIndex = (currentIndex + 1) % triggers.length;
+    } else if (event.key === 'ArrowUp') {
+      targetIndex = (currentIndex - 1 + triggers.length) % triggers.length;
+    } else if (event.key === 'Home') {
+      targetIndex = 0;
+    } else if (event.key === 'End') {
+      targetIndex = triggers.length - 1;
+    }
+
+    if (targetIndex !== null) {
+      event.preventDefault();
+      triggers[targetIndex].focus();
+    }
+  }
+
+  // Inicializa cada instancia del componente FAQ marcada con [data-lp-faq]
+  function initFaqAccordion(container) {
+    var triggers = Array.prototype.slice.call(
+      container.querySelectorAll('.lp-fitzone-faq-trigger')
+    );
+
+    if (triggers.length === 0) {
+      return;
+    }
+
+    triggers.forEach(function (trigger, index) {
+      // Garantiza estado inicial coherente al cargar
+      var initiallyExpanded = trigger.getAttribute('aria-expanded') === 'true';
+      setPanelState(container, trigger, initiallyExpanded);
+
+      // El evento click cubre activación por puntero, Enter y Espacio de forma nativa en <button>
+      trigger.addEventListener('click', function () {
+        var isCurrentlyOpen = trigger.getAttribute('aria-expanded') === 'true';
+        closeOtherPanels(container, triggers, trigger);
+        setPanelState(container, trigger, !isCurrentlyOpen);
+      });
+
+      // Soporte adicional de flechas, Inicio y Fin para accesibilidad por teclado
+      trigger.addEventListener('keydown', function (event) {
+        handleKeyNavigation(event, triggers, index);
+      });
+    });
+  }
+
+  // Arranca todos los acordeones FAQ presentes en el documento
+  function initAllFaq() {
+    var faqContainers = document.querySelectorAll('[data-lp-faq]');
+    faqContainers.forEach(initFaqAccordion);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAllFaq);
+  } else {
+    initAllFaq();
+  }
 })();
 
 /* SNIPPET 3 - Barra de cupos accesible
@@ -432,27 +502,67 @@
   }
 })();
 
-/* SNIPPET 4 - Botón "volver arriba" con anillo que indica el avance de lectura */
-(() => {
+/* SNIPPET 4 - Botón "volver arriba" con anillo de progreso
+   Generado con Google AI Studio (Gemini). */
+(function () {
   'use strict';
-  const btn = document.querySelector('.lp-fitzone-top');
-  if (!btn) return;
-  let ticking = false;
 
-  // Actualiza progreso y visibilidad (limitado a un frame con rAF)
-  const update = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
-    btn.style.setProperty('--lp-progress', pct.toFixed(1));
-    btn.hidden = window.scrollY < 400;
-    ticking = false;
+  /* Selección del botón y verificación de existencia en el DOM */
+  const backToTopButton = document.querySelector('.lp-fitzone-top');
+  if (!backToTopButton) {
+    return;
+  }
+
+  /* Constantes de configuración y detección de preferencia de movimiento reducido */
+  const SCROLL_THRESHOLD_PX = 400;
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let animationFrameId = null;
+
+  /* Calcula el porcentaje de avance y actualiza la visibilidad y el anillo de progreso */
+  const updateScrollProgress = function () {
+    animationFrameId = null;
+
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const maxScroll =
+      document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const progressPercent =
+      maxScroll > 0
+        ? Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100))
+        : 0;
+
+    backToTopButton.style.setProperty(
+      '--lp-progress',
+      progressPercent.toFixed(2) + '%'
+    );
+
+    const shouldHide = scrollTop <= SCROLL_THRESHOLD_PX;
+    if (backToTopButton.hidden !== shouldHide) {
+      backToTopButton.hidden = shouldHide;
+    }
   };
-  window.addEventListener('scroll', () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(update); }
-  }, { passive: true });
-  btn.addEventListener('click', () => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-  });
-  update();
+
+  /* Programa la actualización visual en el siguiente frame disponible */
+  const scheduleProgressUpdate = function () {
+    if (animationFrameId !== null) {
+      return;
+    }
+    animationFrameId = window.requestAnimationFrame(updateScrollProgress);
+  };
+
+  /* Desplaza la ventana al inicio respetando prefers-reduced-motion */
+  const handleBackToTopClick = function () {
+    const scrollBehavior = reducedMotionQuery.matches ? 'auto' : 'smooth';
+    window.scrollTo({
+      top: 0,
+      behavior: scrollBehavior,
+    });
+  };
+
+  /* Registro de eventos pasivos de scroll/redimensión y clic del botón */
+  window.addEventListener('scroll', scheduleProgressUpdate, { passive: true });
+  window.addEventListener('resize', scheduleProgressUpdate, { passive: true });
+  backToTopButton.addEventListener('click', handleBackToTopClick);
+
+  /* Sincronización inicial al cargar el script */
+  updateScrollProgress();
 })();

@@ -625,8 +625,32 @@
   </footer>
 
   <!-- Script JS diferido con rutas relativas limpias -->
-  <!-- SNIPPET 4: VOLVER ARRIBA CON PROGRESO -->
-  <button type="button" class="lp-fitzone-top" aria-label="Volver al inicio de la página" hidden><span aria-hidden="true">↑</span></button>
+  <!-- SNIPPET 4: VOLVER ARRIBA CON PROGRESO (generado con Google AI Studio / Gemini) -->
+  <!-- Botón flotante para volver al inicio con indicador de progreso de lectura -->
+  <button
+    type="button"
+    class="lp-fitzone-top"
+    aria-label="Volver al inicio de la página"
+    hidden
+  >
+    <!-- Contenedor interior que crea el centro sólido sobre el anillo de progreso -->
+    <span class="lp-fitzone-top-inner" aria-hidden="true">
+      <!-- Ícono vectorial de flecha hacia arriba oculto para lectores de pantalla -->
+      <svg
+        class="lp-fitzone-top-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        focusable="false"
+      >
+        <path d="M12 19V5" />
+        <path d="M5 12l7-7 7 7" />
+      </svg>
+    </span>
+  </button>
 
   <script src="script.js" defer></script>
   <script src="snippets.js" defer></script>
